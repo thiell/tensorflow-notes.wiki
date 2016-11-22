@@ -13,7 +13,7 @@ April 25, 2016
 
 ### Bazel
 
-See [[TensorFlow_0.7.1]]
+See [[Bazel_0.2]]
 
 ## TensorFlow from source
 
