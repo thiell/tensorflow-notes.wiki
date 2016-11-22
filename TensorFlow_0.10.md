@@ -1,3 +1,7 @@
+## bazel 0.3+ is required
+
+See [[Bazel_0.3]].
+
 ## crosstool patch
 
 ```diff
