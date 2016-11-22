@@ -1,3 +1,83 @@
+## crosstool patch
+
+```diff
+diff --git a/third_party/gpus/crosstool/CROSSTOOL.tpl b/third_party/gpus/crosstool/CROSSTOOL.tpl
+index a367aa8..8a40d42 100644
+--- a/third_party/gpus/crosstool/CROSSTOOL.tpl
++++ b/third_party/gpus/crosstool/CROSSTOOL.tpl
+@@ -42,10 +42,10 @@ toolchain {
+   target_system_name: "local"
+   toolchain_identifier: "local_linux"
+ 
+-  tool_path { name: "ar" path: "/usr/bin/ar" }
+-  tool_path { name: "compat-ld" path: "/usr/bin/ld" }
+-  tool_path { name: "cpp" path: "/usr/bin/cpp" }
+-  tool_path { name: "dwp" path: "/usr/bin/dwp" }
++  tool_path { name: "ar" path: "/global/software/Compiler/GCC/4.9.2/binutils/2.25/bin/ar" }
++  tool_path { name: "compat-ld" path: "/global/software/Compiler/GCC/4.9.2/binutils/2.25/bin/ld" }
++  tool_path { name: "cpp" path: "/global/software/Core/GCC/4.9.2-binutils-2.25/bin/cpp" }
++  tool_path { name: "dwp" path: "/global/software/Compiler/GCC/4.9.2/binutils/2.25/bin/dwp" }
+   # As part of the TensorFlow release, we place some cuda-related compilation
+   # files in @local_config_cuda//crosstool/clang/bin, and this relative
+   # path, combined with the rest of our Bazel configuration causes our
+@@ -54,28 +54,44 @@ toolchain {
+   # Use "-std=c++11" for nvcc. For consistency, force both the host compiler
+   # and the device compiler to use "-std=c++11".
+   cxx_flag: "-std=c++11"
++  #linker_flag: "-lstdc++"
++  #linker_flag: "-B/usr/bin/"
++  cxx_flag: "-D_MWAITXINTRIN_H_INCLUDED"
++  cxx_flag: "-D__STRICT_ANSI__"
++  linker_flag: "-B/global/software/Compiler/GCC/4.9.2/binutils/2.25/bin"
++
++  linker_flag: "-L/global/software/Core/GCC/4.9.2-binutils-2.25/lib64"
+   linker_flag: "-lstdc++"
+-  linker_flag: "-B/usr/bin/"
++  linker_flag: "-Wl,-rpath,/global/software/Core/GCC/4.9.2-binutils-2.25/lib64"
++  linker_flag: "-L/global/software/MPI/GCC/4.9.2/OpenMPI/1.8.5/Python/2.7.9/lib/"
++  linker_flag: "-L/global/software/Compiler/GCC/4.9.2/PCRE/8.36/lib"
++  linker_flag: "-lm"
++  linker_flag: "-lrt"
+ 
+   # TODO(bazel-team): In theory, the path here ought to exactly match the path
+   # used by gcc. That works because bazel currently doesn't track files at
+   # absolute locations and has no remote execution, yet. However, this will need
+   # to be fixed, maybe with auto-detection?
+-  cxx_builtin_include_directory: "/usr/lib/gcc/"
+-  cxx_builtin_include_directory: "/usr/local/include"
++  #cxx_builtin_include_directory: "/usr/lib/gcc/"
++  #cxx_builtin_include_directory: "/usr/local/include"
++  cxx_builtin_include_directory: "/global/software/Core/GCC/4.9.2-binutils-2.25/lib/gcc/x86_64-unknown-linux-gnu/4.9.2/include"
++  cxx_builtin_include_directory: "/global/software/Core/GCC/4.9.2-binutils-2.25/lib/gcc/x86_64-unknown-linux-gnu/4.9.2/include-fixed"
++  cxx_builtin_include_directory: "/global/software/Core/GCC/4.9.2-binutils-2.25/include/c++/4.9.2"
++  cxx_builtin_include_directory: "/global/software/Compiler/GCC/4.9.2/binutils/2.25/bin"
+   cxx_builtin_include_directory: "/usr/include"
+-  tool_path { name: "gcov" path: "/usr/bin/gcov" }
++  cxx_builtin_include_directory: "/global/software/Core/CUDA/7.5.18/include"
++  tool_path { name: "gcov" path: "/global/software/Core/GCC/4.9.2-binutils-2.25/bin/gcov" }
+ 
+   # C(++) compiles invoke the compiler (as that is the one knowing where
+   # to find libraries), but we provide LD so other rules can invoke the linker.
+-  tool_path { name: "ld" path: "/usr/bin/ld" }
++  tool_path { name: "ld" path: "/global/software/Compiler/GCC/4.9.2/binutils/2.25/bin/ld" }
+ 
+-  tool_path { name: "nm" path: "/usr/bin/nm" }
+-  tool_path { name: "objcopy" path: "/usr/bin/objcopy" }
++  tool_path { name: "nm" path: "/global/software/Compiler/GCC/4.9.2/binutils/2.25/bin/nm" }
++  tool_path { name: "objcopy" path: "/global/software/Compiler/GCC/4.9.2/binutils/2.25/bin/objcopy" }
+   objcopy_embed_flag: "-I"
+   objcopy_embed_flag: "binary"
+-  tool_path { name: "objdump" path: "/usr/bin/objdump" }
+-  tool_path { name: "strip" path: "/usr/bin/strip" }
++  tool_path { name: "objdump" path: "/global/software/Compiler/GCC/4.9.2/binutils/2.25/bin/objdump" }
++  tool_path { name: "strip" path: "/global/software/Compiler/GCC/4.9.2/binutils/2.25/bin/strip" }
+ 
+   # Anticipated future default.
+   unfiltered_cxx_flag: "-no-canonical-prefixes"
+```
+
+## module dependencies
+
 ```
 [sthiell@xs-0023 ~/tensorflow_0.10/tensorflow]$ module list
 
@@ -8,6 +88,8 @@ Currently Loaded Modules:
   4) gettext/0.19.4            9) hwloc/1.10.1    14) foss/2015.05                                  19) ncurses/5.9      24) Python/2.7.9             29) GNU/4.9.2-2.25
   5) Perl/5.20.1-bare         10) OpenMPI/1.8.5   15) Java/1.8.0_74                                 20) Tcl/8.6.3        25) SWIG/3.0.7-Python-2.7.9  30) bazel/0.3.1
 ```
+
+## configure step
 
 ```
 [sthiell@xs-0023 ~/tensorflow_0.10/tensorflow]$ ./configure 
@@ -34,3 +116,5 @@ WARNING: Output base '/home/stanford/srcc/users/sthiell/.cache/bazel/_bazel_sthi
 ..
 
 ```
+
+Same as [[TensorFlow_0.8]] for the rest.
