@@ -76,6 +76,45 @@ index a367aa8..8a40d42 100644
    unfiltered_cxx_flag: "-no-canonical-prefixes"
 ```
 
+## crosstool_wrapper.patch
+
+```diff
+diff --git a/third_party/gpus/crosstool/clang/bin/crosstool_wrapper_driver_is_not_gcc b/third_party/gpus/crosstool/clang/bin/crosstool_wrapper_driver_is_not_gcc
+index 7e76331..210285f 100755
+--- a/third_party/gpus/crosstool/clang/bin/crosstool_wrapper_driver_is_not_gcc
++++ b/third_party/gpus/crosstool/clang/bin/crosstool_wrapper_driver_is_not_gcc
+@@ -45,13 +45,13 @@ import pipes
+ 
+ # "configure" uses the specific format to substitute the following string.
+ # If you change it, make sure you modify "configure" as well.
+-CPU_COMPILER = ('/usr/bin/gcc')
+-GCC_HOST_COMPILER_PATH = ('/usr/bin/gcc')
++CPU_COMPILER = ('/global/software/Core/GCC/4.9.2-binutils-2.25/bin/gcc') 
++GCC_HOST_COMPILER_PATH = ('/global/software/Core/GCC/4.9.2-binutils-2.25/bin/gcc')
+ 
+ CURRENT_DIR = os.path.dirname(sys.argv[0])
+-NVCC_PATH = CURRENT_DIR + '/../../../cuda/bin/nvcc'
+-LLVM_HOST_COMPILER_PATH = ('/usr/bin/gcc')
+-PREFIX_DIR = os.path.dirname(GCC_HOST_COMPILER_PATH)
++NVCC_PATH = '/global/software/Core/CUDA/7.5.18/bin/nvcc'
++LLVM_HOST_COMPILER_PATH = ('/global/software/Core/GCC/4.9.2-binutils-2.25/bin/gcc')
++PREFIX_DIR = '/global/software/Compiler/GCC/4.9.2/binutils/2.25/bin/'
+ 
+ def Log(s):
+   print 'gpus/crosstool: {0}'.format(s)
+@@ -250,7 +250,8 @@ def InvokeNvcc(argv, log=False):
+ 
+   # "configure" uses the specific format to substitute the following string.
+   # If you change it, make sure you modify "configure" as well.
+-  supported_cuda_compute_capabilities = [ "3.5", "5.2" ]
++  # Optimized for XStream/K80
++  supported_cuda_compute_capabilities = ["3.7",]
+   nvccopts = ''
+   for capability in supported_cuda_compute_capabilities:
+     capability = capability.replace('.', '')
+```
+
+
 ## module dependencies
 
 ```
